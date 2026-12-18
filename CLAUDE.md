@@ -43,6 +43,6 @@ deploy automático: não
 merge automático: sim
 branch principal: main
 build/teste: npm run typecheck && npm test
-comando de deploy: (ainda não padronizado — hoje é docker compose up -d --build direto na VPS, ver docs/OPERACAO_PILOTO.md)
+comando de deploy: ./scripts/deploy.sh (rodar na VPS, na pasta do app; ver docs/OPERACAO_PILOTO.md)
 verificação: npm run smoke
 contexto: CHANGELOG.md e docs/Devlog.md
