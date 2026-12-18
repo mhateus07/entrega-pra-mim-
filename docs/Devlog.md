@@ -2,6 +2,25 @@
 
 Diário curto das sessões, mais novo no topo. O detalhe de cada mudança fica no `CHANGELOG.md`; as pendências, nas issues do quadro "Entrega Pra Mim".
 
+## 2026-12-18 · Análise do projeto e pendências técnicas
+
+**Na prática**
+- Análise geral: produção no ar, fase 1 feita até o item 6; o que trava a primeira venda é comercial e jurídico (#19, #20, #21).
+- Abertos para revisão: atualização de segurança do Next.js e do zod, deploy em um comando, testes mais estáveis e registro das falhas do webhook de pagamento.
+- Pendências novas no quadro: recuperação de senha (#43), monitoramento de erros (#44) e cópia externa do backup (#45).
+
+**Técnico**
+- PR #46: `next` 16.4.6 e `zod` 4.6.7; `npm audit --omit=dev` sem avisos (Closes #42).
+- PR #47: `fileParallelism: false` no Vitest (Closes #39; a falha não se repetiu localmente).
+- PR #48: log do motivo das falhas em `api/pagamentos/stripe/webhook` (parte de #44).
+- PR #49: `scripts/deploy.sh` para o Docker Compose; ainda não executado no servidor.
+- #22 fechada: o guia já usava `prisma migrate deploy`.
+
+**Próximo passo**
+- Revisar e publicar os PRs #46 a #49, começando pelo #46.
+- Decidir o destino do backup externo (#45) e o caminho da recuperação de senha (#43).
+- Retomar as conversas com donos de central (#20) e a política de LGPD (#19).
+
 ## 2026-10-22 · Evolução operacional publicada
 
 **Na prática**
