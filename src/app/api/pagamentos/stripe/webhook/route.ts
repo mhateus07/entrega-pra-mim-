@@ -10,14 +10,20 @@ export async function POST(request: NextRequest) {
   if (!secret) return jsonResponse({ success: false }, { status: 503 })
   let event: Stripe.Event
   try { event = stripeClient().webhooks.constructEvent(await request.text(), request.headers.get('stripe-signature') ?? '', secret) }
-  catch { return jsonResponse({ success: false }, { status: 400 }) }
+  catch {
+    console.warn('Webhook de pagamento: assinatura inválida')
+    return jsonResponse({ success: false }, { status: 400 })
+  }
   if (!event.type.startsWith('checkout.session.')) return jsonResponse({ received: true })
   const session = event.data.object as Stripe.Checkout.Session
   const id = session.metadata?.pedidoId
   if (!id) return jsonResponse({ received: true })
   try {
     const settings = event.account ? await prisma.organizationSettings.findUnique({ where: { stripeAccountId: event.account } }) : null
-    if (!settings || settings.organizationId !== session.metadata?.organizationId) return jsonResponse({ success: false }, { status: 400 })
+    if (!settings || settings.organizationId !== session.metadata?.organizationId) {
+      console.warn('Webhook de pagamento: conta conectada não corresponde à central do pedido', { evento: event.id, tipo: event.type })
+      return jsonResponse({ success: false }, { status: 400 })
+    }
     await comPedidoBloqueado(id, async tx => {
       if (await tx.gatewayEvento.findUnique({ where: { id: event.id } })) return
       const p = await tx.pagamento.findUnique({ where: { pedidoId: id } })
@@ -35,5 +41,9 @@ export async function POST(request: NextRequest) {
       await tx.gatewayEvento.create({ data: { id: event.id, organizationId: p.organizationId, tipo: event.type } })
     })
     return jsonResponse({ received: true })
-  } catch { return jsonResponse({ success: false }, { status: 500 }) }
+  } catch (error) {
+    // O provedor reenvia o evento ao receber 500; o motivo fica no log para diagnóstico
+    console.error('Webhook de pagamento: falha ao processar', { evento: event.id, tipo: event.type, pedidoId: id, motivo: error instanceof Error ? error.message : String(error) })
+    return jsonResponse({ success: false }, { status: 500 })
+  }
 }
