@@ -40,10 +40,11 @@ O smoke verifica página inicial, liveness, readiness, autenticação pública, 
 Na VPS, a configuração principal é Docker Compose:
 
 ```bash
-docker compose config
-docker compose up -d --build
+./scripts/deploy.sh
 docker compose logs -f app despacho-cron
 ```
+
+O script atualiza o código (só avanço rápido da `main`), valida o compose, faz backup, sobe a versão nova e espera o `/api/health/ready`. Se algo falhar, ele para e mostra o log. O primeiro deploy de um servidor novo continua sendo `docker compose up -d --build`, depois de preencher o `.env`.
 
 Depois do deploy, conferir:
 

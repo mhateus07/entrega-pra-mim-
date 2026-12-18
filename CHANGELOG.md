@@ -8,6 +8,17 @@ O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.
 
 ## [Não lançado] — SaaS multi-tenant para centrais de motofrete
 
+### Deploy padronizado (2026-12-18)
+
+**Na prática**
+- Publicar uma versão nova passa a ser um comando só no servidor: `./scripts/deploy.sh`.
+- O script faz backup antes de subir e só termina com sucesso quando o sistema responde. Se algo falhar, ele para e mostra o log.
+
+**Técnico**
+- `scripts/deploy.sh` reescrito para o Docker Compose (o antigo era do fluxo PM2): `git merge --ff-only origin/main`, `docker compose config`, `backup agora`, `up -d --build` e espera do `/api/health/ready`. Recusa rodar com alterações locais em arquivos versionados.
+- `docs/OPERACAO_PILOTO.md` e a seção Deploy do `CLAUDE.md` apontam para o script.
+- Ainda não foi executado no servidor: conferir no próximo deploy.
+
 ### Aviso ao destinatário pelo WhatsApp em um clique (2026-10-22)
 
 **Na prática**
